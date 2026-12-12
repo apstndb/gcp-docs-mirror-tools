@@ -83,7 +83,7 @@ type Config struct {
 func defaultKnownHosts() []string {
 	return []string{
 		"adk.dev",
-		"ai.google.dev",
+		"aistudio.google.com",
 		"antigravity.google",
 		"cloud.google.com",
 		"dart.dev",
@@ -101,6 +101,8 @@ func defaultKnownHosts() []string {
 		"go.dev",
 		"knowledge.workspace.google.com",
 		"mapsplatform.google.com",
+		"pay.google.com",
+		"source.android.com",
 		"web.dev",
 		"www.tensorflow.org",
 	}
@@ -909,6 +911,11 @@ func (a *MirrorApp) discoverLinksFromMirror() []string {
 		host, rest, _ := strings.Cut(relToDocs, "/")
 		canonicalHost := a.canonicalHost(host)
 		if canonicalHost == "" {
+			// Old Gemini mirrors are host-scoped, not legacy default-host
+			// pages. Never resolve their links against an unrelated host.
+			if strings.EqualFold(host, "ai.google.dev") {
+				return nil
+			}
 			// Legacy layout without a host directory: treat as default host.
 			canonicalHost = a.defaultHost
 			rest = relToDocs
