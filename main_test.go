@@ -652,6 +652,7 @@ func TestResolveAndNormalize(t *testing.T) {
 		{"https://docs.cloud.google.com/gemini/docs", "https://developers.google.com/gemini-code-assist/docs/overview", "https://docs.cloud.google.com/gemini/docs"},
 		// Unknown host rejected.
 		{"https://example.com/foo", "https://docs.cloud.google.com/spanner/docs", ""},
+		{"https://ai.google.dev/gemini-api/docs", "", ""},
 		// Empty base falls back to default host for relative paths.
 		{"/spanner/docs", "", "https://docs.cloud.google.com/spanner/docs"},
 	}
@@ -987,18 +988,56 @@ func TestSaveMetadataWritesURLLogWithUpdateTime(t *testing.T) {
 	}
 }
 
-func TestDefaultKnownHosts(t *testing.T) {
-	hosts := defaultKnownHosts()
-	required := []string{
-		"cloud.google.com",
-		"dart.dev",
-		"docs.cloud.google.com",
-		"docs.flutter.dev",
-		"mapsplatform.google.com",
+func TestDiscoverLinksFromRetiredHost(t *testing.T) {
+	app := newTestApp("/")
+	app.mdParser = goldmark.New()
+	app.cfg.DocsDir = t.TempDir()
+	storage := &DiskStorage{docsDir: app.cfg.DocsDir}
+	if err := storage.Save(
+		Document{Name: "documents/ai.google.dev/gemini-api/docs", Content: "[old](/old)"},
+		Document{Name: "documents/legacy/page", Content: "[legacy](/legacy)"},
+	); err != nil {
+		t.Fatal(err)
 	}
-	for _, h := range required {
-		if !slices.Contains(hosts, h) {
-			t.Errorf("defaultKnownHosts() missing %q", h)
+	want := []string{"https://docs.cloud.google.com/legacy"}
+	if got := app.discoverLinksFromMirror(); !slices.Equal(got, want) {
+		t.Errorf("discovered %q, want %q", got, want)
+	}
+	// Explicit extra_hosts still opts in to the original source.
+	app.knownHosts["ai.google.dev"] = true
+	want = append(want, "https://ai.google.dev/old")
+	got := app.discoverLinksFromMirror()
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("with extra_hosts discovered %q, want %q", got, want)
+	}
+}
+
+func TestDefaultKnownHosts(t *testing.T) {
+	// Offline snapshot of https://developers.google.com/knowledge/reference/corpus-reference
+	// checked on 2026-12-12. Compare the whole set, not just the count.
+	want := strings.Fields(`
+		adk.dev aistudio.google.com antigravity.google cloud.google.com dart.dev
+		developer.android.com developer.chrome.com developers.home.google.com
+		developers.google.com docs.apigee.com docs.cloud.google.com docs.flutter.dev
+		firebase.google.com fuchsia.dev geminicli.com genkit.dev go.dev
+		knowledge.workspace.google.com mapsplatform.google.com pay.google.com
+		source.android.com web.dev www.tensorflow.org`)
+	got := defaultKnownHosts()
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("defaultKnownHosts() = %v; want %v", got, want)
+	}
+	app := newTestApp()
+	for _, host := range want {
+		u := "https://" + host + "/docs"
+		if got := app.resolveAndNormalize(u, ""); got != u {
+			t.Errorf("resolveAndNormalize(%q) = %q; want %q", u, got, u)
+		}
+		if got := app.normalizeForAPI(u); got != "documents/"+host+"/docs" {
+			t.Errorf("normalizeForAPI(%q) = %q", u, got)
 		}
 	}
 }

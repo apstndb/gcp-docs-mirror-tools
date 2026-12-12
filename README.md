@@ -93,16 +93,22 @@ qw = "70s"
 
 ### Supported hosts
 
-By default the tool accepts URLs from every domain in the [Developer Knowledge API corpus](https://developers.google.com/knowledge/reference/corpus-reference):
+By default the tool accepts URLs from the 23 domains in the [Developer Knowledge API corpus](https://developers.google.com/knowledge/reference/corpus-reference):
 
-- `adk.dev`, `ai.google.dev`, `antigravity.google`
+- `adk.dev`, `aistudio.google.com`, `antigravity.google`
 - `cloud.google.com`
 - `dart.dev`, `developer.android.com`, `developer.chrome.com`
 - `developers.google.com`, `developers.home.google.com`
 - `docs.apigee.com`, `docs.cloud.google.com`, `docs.flutter.dev`
 - `firebase.google.com`, `fuchsia.dev`
 - `geminicli.com`, `genkit.dev`, `go.dev`, `knowledge.workspace.google.com`
-- `mapsplatform.google.com`, `web.dev`, `www.tensorflow.org`
+- `mapsplatform.google.com`, `pay.google.com`, `source.android.com`
+- `web.dev`, `www.tensorflow.org`
+
+For Gemini API documentation, use `aistudio.google.com`. The tool does not
+rewrite legacy `ai.google.dev` paths. A supported host does not guarantee that
+a page is indexed: the tool normalizes paths and strips trailing slashes, which
+can be significant in API document names.
 
 `cloud.google.com` and `docs.cloud.google.com` are distinct API data sources. Product and pricing content can exist only under `cloud.google.com`, while technical documentation generally lives under `docs.cloud.google.com`. Preserve both hosts when both are in scope.
 
