@@ -1016,14 +1016,14 @@ func TestDiscoverLinksFromRetiredHost(t *testing.T) {
 
 func TestDefaultKnownHosts(t *testing.T) {
 	// Offline snapshot of https://developers.google.com/knowledge/reference/corpus-reference
-	// checked on 2026-12-12. Compare the whole set, not just the count.
+	// checked on 2026-12-30. Compare the whole set, not just the count.
 	want := strings.Fields(`
 		adk.dev aistudio.google.com antigravity.google cloud.google.com dart.dev
 		developer.android.com developer.chrome.com developers.home.google.com
 		developers.google.com docs.apigee.com docs.cloud.google.com docs.flutter.dev
 		firebase.google.com fuchsia.dev geminicli.com genkit.dev go.dev
-		knowledge.workspace.google.com mapsplatform.google.com pay.google.com
-		source.android.com web.dev www.tensorflow.org`)
+		knowledge.workspace.google.com mapsplatform.google.com openxla.org pay.google.com
+		source.android.com web.dev webrtc.org www.tensorflow.org`)
 	got := defaultKnownHosts()
 	slices.Sort(got)
 	slices.Sort(want)

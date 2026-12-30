@@ -93,7 +93,7 @@ qw = "70s"
 
 ### Supported hosts
 
-By default the tool accepts URLs from the 23 domains in the [Developer Knowledge API corpus](https://developers.google.com/knowledge/reference/corpus-reference):
+The default known hosts match the 25 domains listed in the [Developer Knowledge corpus reference](https://developers.google.com/knowledge/reference/corpus-reference), adding `openxla.org` and `webrtc.org`. Adding these hosts does not add mirror seeds or change authentication.
 
 - `adk.dev`, `aistudio.google.com`, `antigravity.google`
 - `cloud.google.com`
@@ -102,8 +102,8 @@ By default the tool accepts URLs from the 23 domains in the [Developer Knowledge
 - `docs.apigee.com`, `docs.cloud.google.com`, `docs.flutter.dev`
 - `firebase.google.com`, `fuchsia.dev`
 - `geminicli.com`, `genkit.dev`, `go.dev`, `knowledge.workspace.google.com`
-- `mapsplatform.google.com`, `pay.google.com`, `source.android.com`
-- `web.dev`, `www.tensorflow.org`
+- `mapsplatform.google.com`, `openxla.org`, `pay.google.com`, `source.android.com`
+- `web.dev`, `webrtc.org`, `www.tensorflow.org`
 
 For Gemini API documentation, use `aistudio.google.com`. The tool does not
 rewrite legacy `ai.google.dev` paths. A supported host does not guarantee that

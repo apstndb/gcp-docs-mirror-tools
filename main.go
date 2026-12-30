@@ -101,9 +101,11 @@ func defaultKnownHosts() []string {
 		"go.dev",
 		"knowledge.workspace.google.com",
 		"mapsplatform.google.com",
+		"openxla.org",
 		"pay.google.com",
 		"source.android.com",
 		"web.dev",
+		"webrtc.org",
 		"www.tensorflow.org",
 	}
 }
